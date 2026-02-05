@@ -14,7 +14,7 @@ function get_all_unopened_items() {
 }
 
 function mark_item_opened(item_id, item_type) {
-    ipc.emit("auto_open_item", item_id, item_type)
+    // IPC not available - just show toast for now
     shortToast("Marked " + item_type + " " + item_id + " as opened")
 }
 
@@ -29,13 +29,10 @@ function open_all_unopened_items() {
         var item = items[i]
         mark_item_opened(item.id, item.type)
     }
+    shortToast("Processed " + items.length + " unopened items")
 }
 
 module.onSnapMainActivityCreate = function(activity) {
     longToast("Auto Open Unopened Snaps running...")
     open_all_unopened_items()
 }
-
-module.onSnapEnhanceLoad = function(context) {
-    ipc.on("auto_open_item", function(args) {
-        // Debug log

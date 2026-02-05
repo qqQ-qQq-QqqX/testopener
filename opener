@@ -6,62 +6,36 @@
 // author: YourName
 // ==/SE_module==
 
-// This is a helper that returns a list of all unopened items.
-// In a real script, you would replace this with calls into Snapchat’s classes/fields
-// using `hooker.findMethodWithParameters`, field access, etc.
 function get_all_unopened_items() {
-    // Example structure – adjust to whatever you actually read from Snapchat
     return [
-        { id: "snap_123", type: "snap" },
-        { id: "chat_456", type: "chat" },
+        {"id": "snap_123", "type": "snap"},
+        {"id": "chat_456", "type": "chat"}
     ]
 }
 
-// Marks a single item as opened.
-// Here we just emit an IPC event as an example; in a real script, you would call
-// Snapchat’s internal methods or modify fields that track read/open state.
-function mark_item_opened(item) {
-    // You can replace this with real logic once you know the proper classes/methods.
-    // For example (pseudo):
-    // var markOpened = hooker.findMethodWithParameters("com.snapchat.android.SomeClass", "markOpened", ["java.lang.String", "java.lang.String"])
-    // hooker.invoke(markOpened, null, [item.id, item.type])
-
-    // For now, just send a debug event and toast so you can verify it runs.
-    ipc.emit("auto_open_unopened_item", item.id, item.type)
-    shortToast("Marked " + item.type + " " + item.id + " as opened")
+function mark_item_opened(item_id, item_type) {
+    ipc.emit("auto_open_item", item_id, item_type)
+    shortToast("Marked " + item_type + " " + item_id + " as opened")
 }
 
-// Goes through all unopened items and marks each as opened.
 function open_all_unopened_items() {
     var items = get_all_unopened_items()
     if (!items || items.length === 0) {
         shortToast("No unopened items found")
         return
     }
-
+    
     for (var i = 0; i < items.length; i++) {
         var item = items[i]
-        if (!item || !item.id || !item.type) {
-            continue
-        }
-        mark_item_opened(item)
+        mark_item_opened(item.id, item.type)
     }
 }
 
-// Run the logic when Snapchat’s main activity is created.
-// You can move this to a different lifecycle callback if you prefer.
-module.onSnapMainActivityCreate = activity => {
-    longToast("Auto Open Unopened Snaps running…")
+module.onSnapMainActivityCreate = function(activity) {
+    longToast("Auto Open Unopened Snaps running...")
     open_all_unopened_items()
 }
 
-// Optional: listen for the IPC debug event from this script (or others)
-module.onSnapEnhanceLoad = context => {
-    ipc.on("auto_open_unopened_item", args => {
-        // args is usually an array-like of the emitted values
-        // This is just for debugging/logging.
-        // Example: "snap_123,snap"
-        // You can adjust handling as needed.
-        // longToast("Debug: auto_open_unopened_item -> " + args)
-    })
-}
+module.onSnapEnhanceLoad = function(context) {
+    ipc.on("auto_open_item", function(args) {
+        // Debug log
